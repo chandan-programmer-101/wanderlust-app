@@ -1,0 +1,45 @@
+<% layout("/layouts/boilerplate") %>
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-8 col-lg-5">
+            <div class="card shadow border-0">
+                <div class="card-body p-4">
+                    <h3 class="card-title mb-4 text-center">Sign up on Wanderlust</h3>
+                    
+                    <form action="/signup" method="POST" class="needs-validation" novalidate>
+                        <div class="mb-3">
+                            <label for="username" class="form-label">Username</label>
+                            <input id="username" name="username" type="text"
+                                class="form-control" placeholder="Enter username" required>
+                            <div class="valid-feedback">Looks good!</div>
+                            <div class="invalid-feedback">Please choose a unique username.</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email</label>
+                            <input id="email" name="email" type="email"
+                                class="form-control" placeholder="Enter email" required>
+                            <div class="invalid-feedback">Please provide a valid email address.</div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="password" class="form-label">Password</label>
+                            <input id="password" name="password" type="password"
+                                class="form-control" placeholder="Enter password" required>
+                            <div class="invalid-feedback">Password is required.</div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button class="btn btn-success btn-lg">Signup</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="text-center mt-3">
+                <p class="text-muted">Already have an account? <a href="/login" class="text-decoration-none">Login</a></p>
+            </div>
+        </div>
+    </div>
+</div>

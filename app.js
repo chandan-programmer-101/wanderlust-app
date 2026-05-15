@@ -48,7 +48,10 @@ const sessionOptins = {
     },
 };
 
-
+// Root
+app.get("/", (req, res) => {
+    res.redirect("/listings");
+});
 
 app.use(session(sessionOptins));
 app.use(flash());

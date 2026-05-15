@@ -1,5 +1,5 @@
-if(process.env.NODE_ENV != "production") {
-require('dotenv').config();
+if (process.env.NODE_ENV != "production") {
+    require('dotenv').config();
 };
 
 const express = require("express");// Import Express framework
@@ -22,27 +22,26 @@ const userRouter = require("./routes/user.js");
 
 app.set("view engine", "ejs"); // Set EJS as template engine
 app.set("views", path.join(__dirname, "views"));  // Set views directory
-app.use(express.urlencoded({extended: true})); // Parse URL-encoded form data
+app.use(express.urlencoded({ extended: true })); // Parse URL-encoded form data
 app.use(methodOverride("_method"));  // Override HTTP method (for PUT/DELETE)
-app.engine("ejs",ejsMate);  // Use ejs-mate for layouts/partials
+app.engine("ejs", ejsMate);  // Use ejs-mate for layouts/partials
 app.use(express.static(path.join(__dirname, "/public"))); // Serve static files (CSS, JS, images)
 
 const dbUrl = process.env.MONGO_URL;
 
 main()
-  .then(() => console.log("Connected to DB"))
-  .catch(err => console.log(err));
+    .then(() => console.log("Connected to DB"))
+    .catch(err => console.log(err));
 
 async function main() {
-  await mongoose.connect(dbUrl);
+    await mongoose.connect(dbUrl);
 };
-
 
 const sessionOptins = {
     secret: process.env.SECRET,
-    resave:false,
+    resave: false,
     saveUninitialized: true,
-    cookie:{
+    cookie: {
         expires: Date.now() + 1000 * 60 * 60 * 24 * 3,
         maxAge: 1000 * 60 * 60 * 24 * 3,
         httpOnly: true, //to prevent from 'Cross Site Scripting (XSS)'

@@ -8,8 +8,8 @@ const userController = require("../controllers/users.js");
 const { render } = require("ejs");
 
 router.route("/signup")
-.get(userController.renderSignupForm)
-.post(userController.signup);
+  .get(userController.renderSignupForm)
+  .post(userController.signup);
 
 router
   .route("/login")

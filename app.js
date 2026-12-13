@@ -10,6 +10,8 @@ const methodOverride = require("method-override"); // Allow PUT/DELETE from form
 const ejsMate = require("ejs-mate");// Layout support for EJS templates
 const ExpressError = require("./utils/ExpressError.js"); // Custom error handling class
 const session = require("express-session");//for creating sessions
+const MongoStoreImport = require("connect-mongo");
+const MongoStore = MongoStoreImport.default || MongoStoreImport;
 const flash = require("connect-flash");//for flash messages
 const passport = require("passport");//Basic configuration for passport
 const LocalStrategy = require("passport-local");//part of above
@@ -27,33 +29,51 @@ app.use(methodOverride("_method"));  // Override HTTP method (for PUT/DELETE)
 app.engine("ejs", ejsMate);  // Use ejs-mate for layouts/partials
 app.use(express.static(path.join(__dirname, "/public"))); // Serve static files (CSS, JS, images)
 
-const dbUrl = process.env.MONGO_URL;
+const dbUrl = process.env.MONGO_URL || process.env.ATLASDB_URL;
+const sessionSecret = process.env.SECRET;
+
+if (!dbUrl) {
+    console.error("ERROR: MONGO_URL (or ATLASDB_URL) environment variable is not set.");
+    process.exit(1);
+}
+
+if (!sessionSecret) {
+    console.error("ERROR: SECRET environment variable is not set.");
+    process.exit(1);
+}
 
 main()
     .then(() => console.log("Connected to DB"))
-    .catch(err => console.log(err));
+    .catch(err => console.error("MongoDB connection error:", err));
 
 async function main() {
     await mongoose.connect(dbUrl);
 };
 
-const sessionOptins = {
-    secret: process.env.SECRET,
+const store = MongoStore.create({
+    mongoUrl: dbUrl,
+    crypto: {
+        secret: sessionSecret,
+    },
+    touchAfter: 24 * 60 * 60,
+});
+
+store.on("error", (err) => {
+    console.log("Error in MONGO SESSION STORE", err);
+});
+
+const sessionOptions = {
+    store,
+    secret: sessionSecret,
     resave: false,
-    saveUninitialized: true,
+    saveUninitialized: false,
     cookie: {
-        expires: Date.now() + 1000 * 60 * 60 * 24 * 3,
         maxAge: 1000 * 60 * 60 * 24 * 3,
         httpOnly: true, //to prevent from 'Cross Site Scripting (XSS)'
     },
 };
 
-// Root
-app.get("/", (req, res) => {
-    res.redirect("/listings");
-});
-
-app.use(session(sessionOptins));
+app.use(session(sessionOptions));
 app.use(flash());
 
 //For Passport
@@ -72,15 +92,10 @@ app.use((req, res, next) => {
     next();
 });
 
-const validateListing = (req, res, next) => {
-    let { error } = listingSchema.validate(req.body);
-    if (error) {
-        let msg = error.details.map(el => el.message).join(",");
-        throw new ExpressError(400, msg);
-    } else {
-        next();
-    }
-};
+// Root
+app.get("/", (req, res) => {
+    res.redirect("/listings");
+});
 
 //Routers
 app.use("/listings", listingsRouter);
@@ -95,9 +110,13 @@ app.all(/.*/, (req, res, next) => {
 // Error handler
 app.use((err, req, res, next) => {
     let { statusCode = 500, message = "Something went wrong!" } = err;
+    res.locals.success = res.locals.success || [];
+    res.locals.error = res.locals.error || [];
+    res.locals.currUser = res.locals.currUser || req.user || null;
     res.status(statusCode).render("error.ejs", { message });
 });
 
-app.listen(8080, () => {
-    console.log("server is lesting to port http://localhost:8080/listings");
+const port = process.env.PORT || 8080;
+app.listen(port, () => {
+    console.log(`Server listening on port ${port}`);
 });

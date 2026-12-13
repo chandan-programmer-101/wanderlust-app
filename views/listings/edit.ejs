@@ -3,8 +3,7 @@
     <div class="col-8 offset-2">
        <h3>Edit your Listings</h3>
 <form method="post"
-action="/listings/
-<%= listing._id %>?_method=PUT" novalidate
+action="/listings/<%= listing._id %>?_method=PUT" novalidate
 class="needs-validation"
 enctype="multipart/form-data">
     <div class="mb-3">
@@ -24,10 +23,12 @@ enctype="multipart/form-data">
         <div class="invalid-feedback">Enter short description!</div>
     </div>
 
+    <% if (originalImageUrl) { %>
     <div class="mb-3">
         Original Listing Image <br />
-        <img src= "<%= originalImageUrl %>" width="280px" height="280px" >
+        <img src="<%= originalImageUrl %>" width="280px" height="280px" >
     </div>
+    <% } %>
 
     <div class="mb-3">
         <label for="image" class="form-label"> Upload new Image</label>
@@ -47,7 +48,7 @@ enctype="multipart/form-data">
 
 
     <div class="mb-3 col-md-8">
-        <label for="cuntry" class="form-label">Cuntry</label>
+        <label for="country" class="form-label">Country</label>
         <input name="listing[country]" 
         value="<%= listing.country %>" 
         type="text" 

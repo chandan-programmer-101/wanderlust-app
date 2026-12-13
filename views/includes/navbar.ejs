@@ -36,11 +36,11 @@
       </div>
       <div class="navbar-nav ms-auto">
         <a class="nav-link" href="/listings/new">Wanderlust your home </a>
-        <% if(!currUser) {%>
+        <% if(typeof currUser === "undefined" || !currUser) {%>
         <a class="nav-link" href="/signup"><b>Sign Up</b></a>
         <a class="nav-link" href="/login"><b>Log in</b></a>
         <% } %>
-        <% if(currUser) {%>
+        <% if(typeof currUser !== "undefined" && currUser) {%>
         <a class="nav-link" href="/logout"><b>LogOut</b></a>
         <% } %>
       </div>

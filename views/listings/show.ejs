@@ -5,17 +5,17 @@
     <h3><%= listing.title %></h3>
 
     <div class="card show-card listing-card mt-3">
-      <img src="<%= listing.image.url%>" class="card-img-top show-img" alt="listing-image">
+      <img src="<%= listing.image && listing.image.url ? listing.image.url : '' %>" class="card-img-top show-img" alt="listing-image">
       <div class="card-body">
-        <p class="card-text">Owned by <i>@<%= listing.owner.username %></i></p>
+        <p class="card-text">Owned by <i>@<%= listing.owner ? listing.owner.username : 'Unknown' %></i></p>
         <p class="card-text"><%= listing.description %></p>
-        <p class="card-text">&#8377;<%= listing.price ? listing.price.toLocaleString("en-IN") : "0" %></p>
+        <p class="card-text">&#8377;<%= listing.price != null ? listing.price.toLocaleString("en-IN") : "0" %></p>
         <p class="card-text"><%= listing.location %></p>
         <p class="card-text"><%= listing.country %></p>
       </div>
     </div>
 
-    <% if(currUser && listing.owner._id.equals(currUser._id)) {%>
+    <% if(currUser && listing.owner && listing.owner._id.equals(currUser._id)) {%>
     <div class="btns mb-3 d-flex gap-3">
       <a href="/listings/<%= listing._id %>/edit" class="btn btn-primary edit-btn">Edit</a>
       <form method="POST" action="/listings/<%= listing._id %>?_method=DELETE">
@@ -65,9 +65,11 @@
           <p class="card-text"><%= review.comment %></p>
         </div>
         <br />
+        <% if(currUser && review.author && review.author._id.equals(currUser._id)) { %>
         <form class="mb-3" method="POST" action="/listings/<%= listing._id %>/reviews/<%= review._id %>?_method=DELETE">
           <button class="btn btn-sm btn-dark">Delete</button>
         </form>
+        <% } %>
       </div>
       <% } %>
     </div>

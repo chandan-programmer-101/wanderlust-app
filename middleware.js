@@ -1,3 +1,4 @@
+const mongoose = require("mongoose");
 const Listing = require("./models/listing");
 const Review = require("./models/review");
 const ExpressError = require("./utils/ExpressError.js");
@@ -22,9 +23,17 @@ module.exports.saveRedirectUrl = (req, res, next) => {
 
 module.exports.isowner = async (req, res, next) => {
     let { id } = req.params;
+    if (!mongoose.isValidObjectId(id)) {
+        req.flash("error", "Invalid listing ID!");
+        return res.redirect("/listings");
+    }
     let listing = await Listing.findById(id);
+    if (!listing) {
+        req.flash("error", "Listing you requested for does not exist!");
+        return res.redirect("/listings");
+    }
     // Check owner permission
-    if (!listing.owner.equals(res.locals.currUser._id)) {
+    if (!listing.owner || !res.locals.currUser || !listing.owner.equals(res.locals.currUser._id)) {
         req.flash("error", "You don't have permission to update");
         return res.redirect(`/listings/${id}`);
     }
@@ -53,9 +62,17 @@ module.exports.validateReview = (req, res, next) => {
 
 module.exports.isReviewAuthor = async (req, res, next) => {
     let { id, reviewId } = req.params;
+    if (!mongoose.isValidObjectId(reviewId)) {
+        req.flash("error", "Invalid review ID!");
+        return res.redirect(`/listings/${id}`);
+    }
     let review = await Review.findById(reviewId);
+    if (!review) {
+        req.flash("error", "Review does not exist!");
+        return res.redirect(`/listings/${id}`);
+    }
     // Check owner permission
-    if (!review.author.equals(res.locals.currUser._id)) {
+    if (!review.author || !res.locals.currUser || !review.author.equals(res.locals.currUser._id)) {
         req.flash("error", "You did not create the review");
         return res.redirect(`/listings/${id}`);
     }
